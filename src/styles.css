@@ -144,3 +144,24 @@ img.bu:not(.ld) { filter: blur(22px); transform: scale(1.06); }
 .chips li { transition: background .3s ease-out, color .3s ease-out; } .chips li:hover { background: #fff; color: #000; }
 .track li { transition: padding-left .3s ease-out; } .track li:hover { padding-left: 12px; }
 @media (prefers-reduced-motion: reduce) { .hero-txt, .slide { animation: none; transition: none; } img.bu:not(.ld) { filter: none; transform: none; } .statement u { transition: none; background-size: 100% 1px; } }
+
+/* scroll-driven hero (Mercury-style): pinned, image pushes in, text fades out */
+.hero-in { display: contents; }
+.hero.scrub { --p: 0; display: block; height: 260vh; min-height: 0; overflow: clip; }
+.scrub .hero-in { display: flex; align-items: flex-end; position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.scrub .hero-img { transform: scale(calc(1 + var(--p) * .7)); transition: none; will-change: transform; filter: none; }
+.scrub .hero-vig { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--p) * 1.4); background: radial-gradient(ellipse at 50% 55%, #0000 25%, #000c 100%); }
+.scrub .hero-shade { opacity: calc(1 - var(--p) * .6); }
+.scrub .hero-txt { animation: none; opacity: calc(1 - var(--p) * 2.2); transform: translateY(calc(var(--p) * -60px)); will-change: opacity, transform; }
+@media (max-width: 860px) { .hero.scrub { height: 200vh; } .scrub .hero-in { align-items: flex-end; } }
+@media (prefers-reduced-motion: reduce) { .hero.scrub { height: 78vh; } .scrub .hero-in { position: relative; } .scrub .hero-img { transform: none; } }
+
+/* fog: hazy at the start, parts and clears as you scroll in (like Mercury's hero) */
+.scrub .hero-img { filter: blur(max(0px, calc(7px - var(--p) * 16px))); }
+.scrub img.bu:not(.ld) { filter: blur(22px); }
+.hero-fog { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: calc(1 - var(--p) * 1.25); transform: scale(calc(1 + var(--p) * .9)); will-change: transform, opacity; }
+.hero-fog::before, .hero-fog::after { content: ''; position: absolute; inset: -25%; filter: blur(34px); will-change: transform; }
+.hero-fog::before { background: radial-gradient(38% 28% at 18% 58%, #d8e0e8a8 0, #d8e0e800 72%), radial-gradient(42% 32% at 78% 40%, #d8e0e89a 0, #d8e0e800 72%), radial-gradient(55% 26% at 50% 18%, #e6ecf08c 0, #e6ecf000 74%); animation: drift 32s ease-in-out infinite alternate; }
+.hero-fog::after { background: radial-gradient(45% 30% at 62% 68%, #c9d3dd99 0, #c9d3dd00 72%), radial-gradient(34% 26% at 30% 30%, #e6ecf08a 0, #e6ecf000 72%); animation: drift 46s ease-in-out -12s infinite alternate-reverse; }
+@keyframes drift { from { transform: translate3d(-7%, 2%, 0) scale(1); } to { transform: translate3d(8%, -3%, 0) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .hero-fog::before, .hero-fog::after { animation: none; } }

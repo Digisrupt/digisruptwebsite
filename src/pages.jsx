@@ -13,8 +13,25 @@ function Img({ className = '', ...p }) {
 }
 
 // slides: [{ label, title, cta: [to, text] }] — crossfading headlines with dots, like som.com's hero.
-function Hero({ label, title, children, video, img, slides }) {
+function Hero({ label, title, children, video, img, slides, scrub }) {
   const v = useRef(null)
+  const sec = useRef(null)
+  // Mercury-style: hero stays pinned while scroll drives --p (0→1): image pushes in, text fades out.
+  useEffect(() => {
+    if (!scrub || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const el = sec.current
+    let raf = 0
+    const f = () => {
+      raf = 0
+      const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)))
+      el.style.setProperty('--p', p.toFixed(4))
+    }
+    const on = () => { raf ||= requestAnimationFrame(f) }
+    f()
+    addEventListener('scroll', on, { passive: true })
+    addEventListener('resize', on)
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [scrub])
   const [playing, setPlaying] = useState(true)
   const [cur, setCur] = useState(0)
   // phones get the 720p file, everything else 1080p (<source media> isn't supported on <video>)
@@ -27,9 +44,12 @@ function Hero({ label, title, children, video, img, slides }) {
   }, [playing, list.length])
   const toggle = () => { const el = v.current; if (el) el.paused ? el.play() : el.pause(); setPlaying(!playing) }
   return (
-    <section className={`hero ${video ? 'hero-video' : ''}`}>
+    <section ref={sec} className={`hero ${video ? 'hero-video' : ''} ${scrub ? 'scrub' : ''}`}>
+     <div className="hero-in">
       {video && <video ref={v} src={src} autoPlay muted loop playsInline preload="auto" poster="/poster.jpg" />}
       {img && <Img className="hero-img" src={`/img/${img}.jpg`} alt="" fetchpriority="high" />}
+      {scrub && <div className="hero-vig" />}
+      {scrub && <div className="hero-fog" />}
       <div className="hero-shade" />
       <div className="wrap hero-txt">
         <div className="slides">
@@ -46,6 +66,7 @@ function Hero({ label, title, children, video, img, slides }) {
         )}
       </div>
       {video && <button className="pause" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>}
+     </div>
     </section>
   )
 }
@@ -157,7 +178,7 @@ export function Solutions() {
 export function Industries() {
   return (
     <>
-      <Hero img="other" label="Industries we serve" title="We work with businesses that make, process and supply products." />
+      <Hero scrub img="other-hero" label="Industries we serve" title="We work with businesses that make, process and supply products." />
       <Statement n="01" label="Common ground">
         A flour mill, a steel plant and a pharmaceutical manufacturer may produce very different things, but they face many of the <u>same challenges</u>.
         <small>They need to keep track of raw materials, production, finished goods, orders, deliveries and payments, with a clear understanding of what is happening across the business.</small>
