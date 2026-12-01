@@ -1,0 +1,235 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { industries, industryImg, problems, solutions, track, CAL_URL, contact } from './content.js'
+
+const Arrow = ({ to, children }) => <Link to={to} className="arrow">{children} <span>→</span></Link>
+
+// Image that fades from blurred to sharp once loaded (som.com "preload" effect).
+function Img({ className = '', ...p }) {
+  const r = useRef(null)
+  const [ld, setLd] = useState(false)
+  useEffect(() => { if (r.current?.complete) setLd(true) }, [])
+  return <img ref={r} className={`bu ${ld ? 'ld' : ''} ${className}`} onLoad={() => setLd(true)} {...p} />
+}
+
+// slides: [{ label, title, cta: [to, text] }] — crossfading headlines with dots, like som.com's hero.
+function Hero({ label, title, children, video, img, slides }) {
+  const v = useRef(null)
+  const [playing, setPlaying] = useState(true)
+  const [cur, setCur] = useState(0)
+  // phones get the 720p file, everything else 1080p (<source media> isn't supported on <video>)
+  const [src] = useState(() => (matchMedia('(max-width: 860px)').matches ? '/hero-720.mp4' : '/hero-1080.mp4'))
+  const list = slides || [{ label, title }]
+  useEffect(() => {
+    if (!playing || list.length < 2) return
+    const t = setInterval(() => setCur((c) => (c + 1) % list.length), 7000)
+    return () => clearInterval(t)
+  }, [playing, list.length])
+  const toggle = () => { const el = v.current; if (el) el.paused ? el.play() : el.pause(); setPlaying(!playing) }
+  return (
+    <section className={`hero ${video ? 'hero-video' : ''}`}>
+      {video && <video ref={v} src={src} autoPlay muted loop playsInline preload="auto" poster="/poster.jpg" />}
+      {img && <Img className="hero-img" src={`/img/${img}.jpg`} alt="" fetchpriority="high" />}
+      <div className="hero-shade" />
+      <div className="wrap hero-txt">
+        <div className="slides">
+          {list.map((s, i) => (
+            <div className={`slide ${i === cur ? 'on' : ''}`} key={i} aria-hidden={i !== cur}>
+              <div className="label">{s.label}</div>
+              <h1 {...(i !== cur && { 'aria-hidden': true })}>{s.title}</h1>
+              {s.cta ? <Arrow to={s.cta[0]}>{s.cta[1]}</Arrow> : i === 0 && children}
+            </div>
+          ))}
+        </div>
+        {list.length > 1 && (
+          <div className="dots">{list.map((_, i) => <button key={i} className={i === cur ? 'on' : ''} onClick={() => setCur(i)} aria-label={`Slide ${i + 1}`} />)}</div>
+        )}
+      </div>
+      {video && <button className="pause" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? '❚❚' : '▶'}</button>}
+    </section>
+  )
+}
+
+const Statement = ({ n, label, children }) => (
+  <section className="sec"><div className="wrap rv">
+    <div className="num">{n}/ <span>{label}</span></div>
+    <p className="statement">{children}</p>
+  </div></section>
+)
+
+export function Home() {
+  return (
+    <>
+      <Hero video slides={[
+        { label: 'Manufacturing software', title: "You shouldn't have to be at the factory every day to know what's going on.", cta: ['/book', "Let's talk about your business"] },
+        { label: 'The problem', title: "Things don't always add up. And sometimes, nobody can tell you why.", cta: ['/solutions', 'See how we help'] },
+        { label: "The owner's freedom", title: "What's happening in your factory when you're not there?", cta: ['/book', 'Book a discovery call'] },
+      ]} />
+
+      <Statement n="01" label="What we do">
+        Digisrupt Technologies is a software development firm that specializes in <u>manufacturing businesses</u>, helping them run better and stay in control as they grow.
+        <small>We work with factories, mills and processing businesses to improve how they manage production, stock, purchasing, sales and finances. Our work helps business owners get reliable information, reduce costly mistakes and spend less time chasing answers from their teams.</small>
+      </Statement>
+
+      <section className="sec dark"><div className="wrap">
+        <div className="num rv">02/ <span>The problems</span></div>
+        <h2 className="h2 rv">Things don't always add up. And sometimes, nobody can tell you why.</h2>
+        <div className="grid4">
+          {problems.map(([k, t, d]) => (
+            <article className="card rv" key={k}>
+              <div className="label">{k}</div>
+              <h3>{t}</h3><hr /><p>{d}</p>
+            </article>
+          ))}
+        </div>
+      </div></section>
+
+      <section className="sec"><div className="wrap split">
+        <div className="rv">
+          <div className="num">03/ <span>What we actually do</span></div>
+          <h2 className="h2">We help you get a proper handle on your business.</h2>
+          <p className="lead">We look at how things work in your factory, where information gets lost, and why you're having to chase people for answers. Then we put the right systems in place to help you keep track of:</p>
+        </div>
+        <ol className="track rv">{track.map((t, i) => <li key={t}><span>{String(i + 1).padStart(2, '0')}</span>{t}</li>)}</ol>
+      </div>
+      <div className="wrap rv"><p className="note">You don't need to buy a particular software package just because we happen to sell it. We'll work out what makes sense for your business.</p></div>
+      </section>
+
+      <section className="sec dark"><div className="wrap">
+        <div className="num rv">04/ <span>Who we work with</span></div>
+        <h2 className="h2 rv">If your business makes or processes products, we should talk.</h2>
+        <ul className="chips rv">{industries.map(([n]) => <li key={n}>{n}</li>)}</ul>
+        <div className="strip rv">
+          {[0, 4, 2, 7].map((i) => (
+            <Link to="/industries" key={i}><Img src={`/img/${industryImg[i]}.jpg`} alt={industries[i][0]} loading="lazy" /><span>{industries[i][0]}</span></Link>
+          ))}
+        </div>
+        <p className="lead rv">Whether you're milling maize, making animal feeds, processing food or producing building materials, the problems of keeping track of raw materials, production, stock and money are often very similar.</p>
+        <Arrow to="/industries">All industries</Arrow>
+      </div></section>
+
+      <section className="quote"><div className="wrap rv">
+        <div className="num">05/ <span>The owner's freedom</span></div>
+        <blockquote>You have other things to do.</blockquote>
+        <p className="lead">You might have another business to run. Investments to look after. Or simply a life outside the factory. You should be able to look at your business, see how it's doing, and get involved when there's actually something that needs your attention.</p>
+      </div></section>
+
+      <Cta title="What's happening in your factory when you're not there?">
+        If you're spending too much time chasing information, or you're not confident that the numbers you're getting are right, let's have a conversation. We'll take a look at how your business works and see where we can help.
+      </Cta>
+    </>
+  )
+}
+
+function Cta({ title, children, label = "Let's talk" }) {
+  return (
+    <section className="cta"><div className="wrap rv">
+      <h2 className="h2">{title}</h2>
+      <p className="lead">{children}</p>
+      <Arrow to="/book">{label}</Arrow>
+    </div></section>
+  )
+}
+
+export function Solutions() {
+  return (
+    <>
+      <Hero img="solutions" label="Manufacturing Solutions" title="Keep track of what is happening across your factory." />
+      <Statement n="01" label="Overview">
+        Running a manufacturing business means keeping track of a lot of <u>moving parts</u>.
+        <small>Raw materials are purchased and received. Production uses those materials to make finished goods. Stock is stored, orders are dispatched and customers are invoiced. When these activities are recorded in different places, it becomes difficult to know whether the figures are right. Digisrupt helps manufacturing businesses bring these activities under proper control.</small>
+      </Statement>
+      <section className="sec dark"><div className="wrap list">
+        {solutions.map(([t, d], i) => (
+          <article className="row rv" key={t}>
+            <div className="num">{String(i + 2).padStart(2, '0')}/</div>
+            <h3>{t}</h3><p>{d}</p>
+          </article>
+        ))}
+      </div></section>
+      <Cta title="Let's talk about your factory" label="Talk to Digisrupt">
+        If you're still relying on spreadsheets, phone calls and manual reports to keep track of production and stock, let's discuss what could be improved.
+      </Cta>
+    </>
+  )
+}
+
+export function Industries() {
+  return (
+    <>
+      <Hero img="other" label="Industries we serve" title="We work with businesses that make, process and supply products." />
+      <Statement n="01" label="Common ground">
+        A flour mill, a steel plant and a pharmaceutical manufacturer may produce very different things, but they face many of the <u>same challenges</u>.
+        <small>They need to keep track of raw materials, production, finished goods, orders, deliveries and payments, with a clear understanding of what is happening across the business.</small>
+      </Statement>
+      <section className="sec dark"><div className="wrap grid2">
+        {industries.map(([t, d], i) => <article className="card rv" key={t}><Img src={`/img/${industryImg[i]}.jpg`} alt={t} loading="lazy" /><div className="label">Industry</div><h3>{t}</h3><hr /><p>{d}</p></article>)}
+        <article className="card rv"><Img src="/img/other.jpg" alt="Other manufacturing" loading="lazy" /><div className="label">Industry</div><h3>Other Manufacturing Businesses</h3><hr /><p>If your business purchases raw materials, turns them into finished products and sells those products, we may be able to help. The best way to establish that is to understand how your business operates and where you need better control.</p></article>
+      </div></section>
+      <Cta title="Does this sound like your business?" label="Talk to Digisrupt">
+        Tell us what you manufacture, how your operations are managed and where you're having difficulties. We'll have an honest conversation about whether we can help.
+      </Cta>
+    </>
+  )
+}
+
+export function About() {
+  const blocks = [
+    ['How we started', ['Digisrupt began with a simple idea: businesses should have access to technology that genuinely helps them do their work better.', 'We started by building software and solving practical business problems for our clients. As we gained experience, we saw how much difference the right systems could make to a growing business, and how much trouble the wrong systems could cause.', 'That experience led us to focus on manufacturing, where the details matter. Materials come in, products are made, stock moves, orders go out and money changes hands. When those activities aren\'t properly connected, problems can go unnoticed and become expensive.']],
+    ['What we believe', ['Good software should make a business easier to manage. It should give people clear records, help managers do their jobs and give owners the information they need to make decisions.', 'We take the time to understand each business before recommending a solution. Sometimes that means implementing existing software. Sometimes it means developing something specific. The important thing is that the solution works for the business.']],
+    ['Who we work with', ['We work with manufacturing and processing businesses, including flour and grain mills, food processors, animal feed producers and other businesses that turn raw materials into finished products.', 'Our clients have people running their day-to-day operations. They want to grow, manage their costs and know what is happening across the business without having to check every detail themselves.']],
+    ['Our approach', ['We believe in doing the work properly. We listen first, understand how the business operates, and identify where better systems can make a meaningful difference.', 'Our aim is straightforward: help manufacturing businesses run with better information, better control and fewer costly surprises.']],
+  ]
+  return (
+    <>
+      <Hero img="about" label="About Digisrupt" title="A Nairobi-based software and technology company serving manufacturing businesses." />
+      <Statement n="01" label="Who we are">
+        We help factories, mills and processing businesses improve the way they <u>manage their operations</u>.
+        <small>Our work includes business management software, system implementation and technology solutions that bring better control to production, stock, purchasing, sales and finance.</small>
+      </Statement>
+      <section className="sec dark"><div className="wrap list">
+        {blocks.map(([t, ps], i) => (
+          <article className="row rv" key={t}>
+            <div className="num">{String(i + 2).padStart(2, '0')}/</div>
+            <h3>{t}</h3><div>{ps.map((p) => <p key={p}>{p}</p>)}</div>
+          </article>
+        ))}
+      </div></section>
+      <Cta title="Let's talk about your business">Tell us how your factory runs today and where it hurts. We'll be practical about what technology can and cannot do.</Cta>
+    </>
+  )
+}
+
+export function Book() {
+  const items = [
+    ['Your business', 'What you manufacture, how your operations are structured and how your teams work.'],
+    ['Current challenges', 'Where you\'re experiencing difficulties with production, stock, purchasing, sales, reporting or financial control.'],
+    ["What you'd like to improve", 'The changes you want to see in the business and what better management would look like.'],
+    ['Possible solutions', 'Whether existing software, custom development or a combination of both would be appropriate.'],
+  ]
+  return (
+    <>
+      <Hero label="Book a Discovery Call" title="Let's talk about your business." />
+      <section className="sec"><div className="wrap split">
+        <div className="rv">
+          <p className="lead big">If you run a factory, mill or processing business and want better control over your operations, we'd like to hear from you. We'll take time to understand how your business operates, the challenges you're dealing with and what you'd like to improve.</p>
+          <p className="lead"><b>Prefer to reach us directly?</b><br /><a className="arrow" href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`}>{contact.phone}</a><br /><a className="arrow" href={`mailto:${contact.email}`}>{contact.email}</a><br /><a className="arrow" href={contact.social[0][1]} target="_blank" rel="noreferrer">Chat on WhatsApp <span>→</span></a></p>
+          <div className="num">Who should book?</div>
+          <p className="lead">This call is intended for business owners, directors and senior decision-makers in manufacturing and processing businesses. It's particularly useful if you're looking to improve how your business is managed, address recurring operational problems or prepare the company for growth.</p>
+        </div>
+        <div className="rv">
+          <div className="num">What we'll discuss</div>
+          <ul className="disc">{items.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
+        </div>
+      </div></section>
+      <section className="sec dark"><div className="wrap rv">
+        <h2 className="h2">Book your call</h2>
+        <p className="lead">Choose a convenient time using the calendar below. We'll look forward to speaking with you.</p>
+        {CAL_URL
+          ? <iframe className="cal-frame" src={CAL_URL} title="Book a discovery call" loading="lazy" />
+          : <div className="cal">Google Calendar booking page goes here (set CAL_URL in src/content.js)</div>}
+        {CAL_URL && <a className="arrow" href={CAL_URL.replace("?gv=true", "")} target="_blank" rel="noreferrer">Open the calendar in a new tab <span>→</span></a>}
+      </div></section>
+    </>
+  )
+}
