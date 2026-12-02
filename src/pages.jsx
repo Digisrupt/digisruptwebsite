@@ -41,7 +41,8 @@ function Hero({ label, title, video, img, pin }) {
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
   }, [pin])
   // phones get the 720p file, everything else 1080p (<source media> isn't supported on <video>)
-  const [src] = useState(() => (matchMedia('(max-width: 860px)').matches ? '/hero-720.mp4' : '/hero-1080.mp4'))
+  // large desktop screens (1600px+) get the sharper 1440p file
+  const [src] = useState(() => (matchMedia('(max-width: 860px)').matches ? '/hero-720.mp4' : matchMedia('(min-width: 1600px)').matches ? '/hero-1440.mp4' : '/hero-1080.mp4'))
   // Sound on from the start. Browsers block sound on autoplay for first-time visitors, so if that
   // happens the video plays muted and the sound switches on at the first click/tap/key press
   // (unless the visitor has already chosen with the mute button).
