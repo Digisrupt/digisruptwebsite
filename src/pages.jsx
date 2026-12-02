@@ -103,6 +103,81 @@ const Statement = ({ n, label, children }) => (
   </div></section>
 )
 
+// Illustrative dashboard shown on the laptop screen (sample figures, not real data).
+function Dash() {
+  const kpis = [['Received', '100.0 t', 'raw material in'], ['Used in production', '91.4 t', '91% of intake'], ['Wasted', '1.8 t', 'within tolerance'], ['In stock', '6.8 t', 'matches the count']]
+  const stock = [['Maize', '6.9 t', '6.8 t', '0.1 t'], ['Bran', '2.1 t', '2.1 t', '—'], ['Packaging', '4,200', '4,200', '—']]
+  const owed = [['Customer A', 'KES 1.2M', '14 days'], ['Customer B', 'KES 640K', '9 days'], ['Customer C', 'KES 310K', '3 days']]
+  return (
+    <div className="dash">
+      <div className="d-top"><b>DIGISRUPT</b><span>Factory overview · Today</span><i>Sample data</i></div>
+      <div className="d-kpis">{kpis.map(([a, b, c]) => <div className="d-card" key={a}><small>{a}</small><strong>{b}</strong><em>{c}</em></div>)}</div>
+      <div className="d-row">
+        <div className="d-card"><h4>Production output</h4><div className="bars">{[62, 80, 55, 90, 72, 84, 68].map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div></div>
+        <div className="d-card"><h4>Stock: system vs counted</h4>
+          {stock.map(([n, a, b, d]) => <div className="d-line" key={n}><span>{n}</span><span>{a}</span><span>{b}</span><span className={d === '—' ? '' : 'flag'}>{d}</span></div>)}
+        </div>
+      </div>
+      <div className="d-row">
+        <div className="d-card"><h4>Orders to cash</h4>
+          {[['Dispatched', 100], ['Invoiced', 96], ['Paid', 71]].map(([n, v]) => <div className="d-prog" key={n}><span>{n}</span><i><b style={{ width: `${v}%` }} /></i><span>{v}%</span></div>)}
+        </div>
+        <div className="d-card"><h4>Who owes you</h4>
+          {owed.map(([n, a, d]) => <div className="d-line d-owed" key={n}><span>{n}</span><span>{a}</span><span>{d}</span></div>)}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Mercury-style journey: pinned misty landscape, a laptop on a desk; scrolling pushes in until the
+// laptop screen (the dashboard) fills the page and becomes the next thing you see.
+function LaptopScene() {
+  const sec = useRef(null), lap = useRef(null), txt = useRef(null), bg = useRef(null)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const s = sec.current, l = lap.current, t = txt.current, b = bg.current
+    const clamp = (x) => Math.min(1, Math.max(0, x))
+    let raf = 0
+    const f = () => {
+      raf = 0
+      const vh = innerHeight, vw = innerWidth, mob = vw <= 860
+      const p = clamp(-s.getBoundingClientRect().top / (s.offsetHeight - vh))
+      const s0 = (mob ? vw * 0.74 : Math.min(vw * 0.46, 760)) / l.offsetWidth
+      const e = clamp((p - 0.06) / 0.78); const k = e * e * (3 - 2 * e)
+      const F = Math.min(1, (1.65 * vh) / vw) // wide, short windows: stop slightly short of full-bleed so the dashboard isn't cropped
+      l.style.transform = `translate3d(0,${(mob ? 0.07 : 0.06) * vh * (1 - k)}px,0) scale(${s0 + (F - s0) * k})`
+      l.style.setProperty('--k', k.toFixed(3))
+      t.style.opacity = clamp(1 - p / 0.2); t.style.transform = `translateY(${-p * 80}px)`
+      b.style.transform = `scale(${1 + 0.16 * p})`
+      s.style.setProperty('--p', p.toFixed(4))
+    }
+    const on = () => { raf ||= requestAnimationFrame(f) }
+    f()
+    addEventListener('scroll', on, { passive: true }); addEventListener('resize', on)
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [])
+  return (
+    <section className="lapscene" ref={sec} aria-label="Your factory on one screen">
+      <div className="lap-stage">
+        <div className="lap-bg" ref={bg} />
+        <div className="lap-shade" />
+        <div className="hero-fog" />
+        <div className="lap-mist" />
+        <div className="lap-desk" />
+        <div className="lap-txt wrap" ref={txt}>
+          <div className="label">Reliable information</div>
+          <h2>See your whole factory from one screen.</h2>
+        </div>
+        <div className="lap" ref={lap}>
+          <div className="screen"><Dash /><div className="glare" /></div>
+          <div className="lap-base" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
 // Cards that scroll up over the pinned hero (som.com's news row): label, photo, title, rule, text.
 function Featured() {
   const list = useRef(null)
@@ -145,6 +220,8 @@ export function Home() {
         Digisrupt Technologies is a software development firm that specializes in <u>manufacturing businesses</u>, helping them run better and stay in control as they grow.
         <small>We work with factories, mills and processing businesses to improve how they manage production, stock, purchasing, sales and finances. Our work helps business owners get reliable information, reduce costly mistakes and spend less time chasing answers from their teams.</small>
       </Statement>
+
+      <LaptopScene />
 
       <section className="sec dark"><div className="wrap">
         <div className="num rv">02/ <span>The problems</span></div>
