@@ -288,7 +288,7 @@ export function Home() {
       </section>
 
       <section className="sec dark"><div className="wrap">
-        <div className="rv"><Eyebrow>Who we work with</Eyebrow><div className="label">Manufacturing businesses</div></div>
+        <div className="rv"><Eyebrow>Industries we serve</Eyebrow><div className="label">Manufacturing businesses</div></div>
         <h2 className="h2 rv">If your business makes or processes products, we should talk.</h2>
         <div className="tiles">
           {industries.map(([n], i) => (

@@ -43,14 +43,14 @@ function Footer() {
       <div className="wrap ftr-grid">
         <div>
           <img className="ftr-logo" src="/logo-white.webp" alt="Digisrupt Technologies" />
-          <p>We make it real</p>
+          <p>Make it real</p>
         </div>
         <ul>
           {links.map(([to, t]) => <li key={to}><Link to={to}>{t}</Link></li>)}
           <li><Link to="/book">Book A Discovery Call</Link></li>
         </ul>
         <div className="ftr-icons">
-          {icons.map(([t, href, d]) => <a key={t} href={href} aria-label={t} title={t} {...(href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d={d} /></svg></a>)}
+          {icons.map(([t, href, d]) => { const txt = t === 'Call' ? contact.phone : t === 'Email' ? contact.email : ''; return <a key={t} href={href} aria-label={t} title={t} className={txt ? 'wide' : ''} {...(href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d={d} /></svg>{txt && <span>{txt}</span>}</a> })}
         </div>
       </div>
       <div className="wrap ftr-base">© {new Date().getFullYear()} Digisrupt Technologies</div>
