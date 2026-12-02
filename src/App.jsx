@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Home, About, Solutions, Industries, Book } from './pages.jsx'
 import { contact } from './content.js'
 
-const links = [['/about', 'About Us'], ['/solutions', 'Manufacturing Solutions'], ['/industries', 'Industry Reserves']]
+const links = [['/about', 'About Us'], ['/solutions', 'Manufacturing Solutions'], ['/industries', 'Industries Reserve']]
 
 function Header() {
   const [scrolled, setScrolled] = useState(false)
