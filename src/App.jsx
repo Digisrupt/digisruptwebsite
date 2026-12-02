@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Home, About, Solutions, Industries, Book } from './pages.jsx'
 import { contact } from './content.js'
 
-const links = [['/solutions', 'Solutions'], ['/industries', 'Industries'], ['/about', 'About']]
+const links = [['/about', 'About us'], ['/solutions', 'Manufacturing solutions'], ['/industries', 'Industry reserves']]
 
 function Header() {
   const [scrolled, setScrolled] = useState(false)
@@ -19,10 +19,10 @@ function Header() {
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
   return (
     <header className={`hdr ${scrolled || open ? 'solid' : ''} ${open ? 'open' : ''}`}>
-      <Link to="/" className="logo" aria-label="Digisrupt home">DIGISRUPT</Link>
+      <Link to="/" className="logo" aria-label="Digisrupt Technologies home"><img className="lw" src="/logo-white.webp" alt="" /><img className="lb" src="/logo-blue.png" alt="" /></Link>
       <nav className="nav" aria-label="Main">
         {links.map(([to, t]) => <NavLink key={to} to={to}>{t}</NavLink>)}
-        <NavLink to="/book" className="nav-cta">Book a call</NavLink>
+        <NavLink to="/book" className="nav-cta">Book a discovery call</NavLink>
       </nav>
       <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><i /><i /></button>
     </header>
@@ -34,7 +34,7 @@ function Footer() {
     <footer className="ftr">
       <div className="wrap ftr-grid">
         <div>
-          <div className="ftr-mark">Digisrupt Technologies</div>
+          <img className="ftr-logo" src="/logo-white.webp" alt="Digisrupt Technologies" />
           <p>Software for manufacturing businesses. Nairobi, Kenya.</p>
         </div>
         <ul>
