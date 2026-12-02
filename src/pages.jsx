@@ -13,9 +13,21 @@ function Img({ className = '', ...p }) {
 }
 
 // slides: [{ label, title, cta: [to, text] }] — crossfading headlines with dots, like som.com's hero.
-function Hero({ label, title, children, video, img, slides, scrub }) {
+function Hero({ label, title, children, video, img, slides, scrub, pin }) {
   const v = useRef(null)
   const sec = useRef(null)
+  // som.com-style: hero stays fixed while the page scrolls over it; --h (0→1) dims it and fades its text.
+  useEffect(() => {
+    if (!pin) return
+    const el = sec.current
+    let raf = 0
+    const f = () => { raf = 0; el.style.setProperty('--h', Math.min(1, scrollY / (innerHeight * 0.55)).toFixed(4)) }
+    const on = () => { raf ||= requestAnimationFrame(f) }
+    f()
+    addEventListener('scroll', on, { passive: true })
+    addEventListener('resize', on)
+    return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf) }
+  }, [pin])
   // Mercury-style: hero stays pinned while scroll drives --p (0→1): image pushes in, text fades out.
   useEffect(() => {
     if (!scrub || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -42,15 +54,28 @@ function Hero({ label, title, children, video, img, slides, scrub }) {
     const t = setInterval(() => setCur((c) => (c + 1) % list.length), 7000)
     return () => clearInterval(t)
   }, [playing, list.length])
+  // Sound on from the start. Browsers block sound on autoplay for first-time visitors, so if that
+  // happens the video plays muted and the sound switches on at the first click/tap/key press.
+  useEffect(() => {
+    const el = v.current
+    if (!el) return
+    el.muted = false
+    el.play().catch(() => { el.muted = true; el.play().catch(() => {}) })
+    const unlock = () => { if (el.muted) { el.muted = false; el.play().catch(() => {}) } }
+    const ev = ['pointerdown', 'keydown', 'touchstart', 'wheel']
+    ev.forEach((e) => addEventListener(e, unlock, { once: true, passive: true }))
+    return () => ev.forEach((e) => removeEventListener(e, unlock))
+  }, [])
   const toggle = () => { const el = v.current; if (el) el.paused ? el.play() : el.pause(); setPlaying(!playing) }
   return (
-    <section ref={sec} className={`hero ${video ? 'hero-video' : ''} ${scrub ? 'scrub' : ''}`}>
+    <section ref={sec} className={`hero ${video ? 'hero-video' : ''} ${scrub ? 'scrub' : ''} ${pin ? 'pin' : ''}`}>
      <div className="hero-in">
-      {video && <video ref={v} src={src} autoPlay muted loop playsInline preload="auto" poster="/poster.jpg" />}
+      {video && <video ref={v} src={src} loop playsInline preload="auto" poster="/poster.jpg" />}
       {img && <Img className="hero-img" src={`/img/${img}.jpg`} alt="" fetchpriority="high" />}
       {scrub && <div className="hero-vig" />}
       {scrub && <div className="hero-fog" />}
       <div className="hero-shade" />
+      {pin && <div className="hero-dim" />}
       <div className="wrap hero-txt">
         <div className="slides">
           {list.map((s, i) => (
@@ -78,14 +103,43 @@ const Statement = ({ n, label, children }) => (
   </div></section>
 )
 
+// Cards that scroll up over the pinned hero (som.com's news row): label, photo, title, rule, text.
+function Featured() {
+  const list = useRef(null)
+  const go = (d) => { const l = list.current; l.scrollBy({ left: d * l.firstElementChild.offsetWidth, behavior: 'smooth' }) }
+  return (
+    <section className="feat">
+      <div className="wrap">
+        <div className="feat-list" ref={list}>
+          {[0, 4, 2, 7].map((i) => (
+            <Link to="/industries" className="fcard rv" key={i}>
+              <Img src={`/img/${industryImg[i]}.jpg`} alt={industries[i][0]} loading="lazy" />
+              <div className="label">Industry</div>
+              <h3>{industries[i][0]}</h3>
+              <hr />
+              <p>{industries[i][1].split('. ')[0]}.</p>
+            </Link>
+          ))}
+        </div>
+        <div className="feat-nav">
+          <button onClick={() => go(-1)} aria-label="Previous">←</button>
+          <button onClick={() => go(1)} aria-label="Next">→</button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function Home() {
   return (
     <>
-      <Hero video slides={[
+      <Hero video pin slides={[
         { label: 'Manufacturing software', title: "You shouldn't have to be at the factory every day to know what's going on.", cta: ['/book', "Let's talk about your business"] },
         { label: 'The problem', title: "Things don't always add up. And sometimes, nobody can tell you why.", cta: ['/solutions', 'See how we help'] },
         { label: "The owner's freedom", title: "What's happening in your factory when you're not there?", cta: ['/book', 'Book a discovery call'] },
       ]} />
+
+      <Featured />
 
       <Statement n="01" label="What we do">
         Digisrupt Technologies is a software development firm that specializes in <u>manufacturing businesses</u>, helping them run better and stay in control as they grow.
@@ -120,11 +174,6 @@ export function Home() {
         <div className="num rv">04/ <span>Who we work with</span></div>
         <h2 className="h2 rv">If your business makes or processes products, we should talk.</h2>
         <ul className="chips rv">{industries.map(([n]) => <li key={n}>{n}</li>)}</ul>
-        <div className="strip rv">
-          {[0, 4, 2, 7].map((i) => (
-            <Link to="/industries" key={i}><Img src={`/img/${industryImg[i]}.jpg`} alt={industries[i][0]} loading="lazy" /><span>{industries[i][0]}</span></Link>
-          ))}
-        </div>
         <p className="lead rv">Whether you're milling maize, making animal feeds, processing food or producing building materials, the problems of keeping track of raw materials, production, stock and money are often very similar.</p>
         <Arrow to="/industries">All industries</Arrow>
       </div></section>
