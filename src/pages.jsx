@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { industries, industryImg, problems, solutions, track, CAL_URL, contact, finance, monthly } from './content.js'
+import { industries, industryImg, problems, solutions, track, CAL_URL, CAL_LINK, contact, finance, monthly } from './content.js'
 
 const Arrow = ({ to, children }) => <Link to={to} className="arrow">{children} <span>→</span></Link>
 const Eyebrow = ({ children }) => <div className="eyebrow">{children}</div>
@@ -22,12 +22,20 @@ const Speaker = ({ off }) => (
   </svg>
 )
 
+const Pause = ({ off }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+    {off ? <path d="M8 5.5v13l11-6.5z" /> : <><rect x="6.5" y="5" width="4" height="14" rx="1" /><rect x="13.5" y="5" width="4" height="14" rx="1" /></>}
+  </svg>
+)
+
 // Page hero. `video` = the home video (with a mute button, no text); otherwise a photo with label + title.
 function Hero({ label, title, video, img, pin }) {
   const v = useRef(null)
   const sec = useRef(null)
   const picked = useRef(false) // true once the visitor has used the mute button themselves
-  const [muted, setMuted] = useState(false)
+  const stopped = useRef(false) // true while the visitor has paused the video
+  const [muted, setMuted] = useState(true)
+  const [playing, setPlaying] = useState(true)
   // som.com-style: hero stays fixed while the page scrolls over it; --h (0→1) dims it.
   useEffect(() => {
     if (!pin) return
@@ -43,33 +51,37 @@ function Hero({ label, title, video, img, pin }) {
   // phones get the 720p file, everything else 1080p (<source media> isn't supported on <video>)
   // large desktop screens (1600px+) get the sharper 1440p file
   const [src] = useState(() => (matchMedia('(max-width: 860px)').matches ? '/hero-720.mp4' : matchMedia('(min-width: 1600px)').matches ? '/hero-1440.mp4' : '/hero-1080.mp4'))
-  // Sound on from the start. Browsers block sound on autoplay for first-time visitors, so if that
-  // happens the video plays muted and the sound switches on at the first click/tap/key press
+  // Starts muted + playing (always allowed), then switches the sound on as early as the browser
+  // permits: right away if it lets us, otherwise at the first click/tap/key press/scroll
   // (unless the visitor has already chosen with the mute button).
   useEffect(() => {
     const el = v.current
     if (!el) return
-    const sync = () => setMuted(el.muted)
-    el.addEventListener('volumechange', sync)
+    const sync = () => { setMuted(el.muted); setPlaying(!el.paused) }
+    ;['volumechange', 'play', 'pause'].forEach((n) => el.addEventListener(n, sync))
+    el.muted = true
+    el.play().catch(() => {})
+    // try sound straight away; if the browser stops the video because of that, go back to muted playback
     el.muted = false
-    el.play().catch(() => { el.muted = true; el.play().catch(() => {}) })
+    el.play().then(() => setTimeout(() => { if (el.paused && !stopped.current) { el.muted = true; el.play().catch(() => {}) } }, 250)).catch(() => { el.muted = true; el.play().catch(() => {}) })
     sync()
     const ev = ['pointerdown', 'keydown', 'touchstart', 'wheel']
     const unlock = (e) => {
-      if (e.target?.closest?.('.mute')) return
+      if (e.target?.closest?.('.hero-bar')) return
       ev.forEach((n) => removeEventListener(n, unlock))
-      if (el.muted && !picked.current) { el.muted = false; el.play().catch(() => {}) }
+      if (el.muted && !picked.current) { el.muted = false; if (!stopped.current) el.play().catch(() => {}) }
     }
     ev.forEach((n) => addEventListener(n, unlock, { passive: true }))
-    return () => { el.removeEventListener('volumechange', sync); ev.forEach((n) => removeEventListener(n, unlock)) }
+    return () => { ;['volumechange', 'play', 'pause'].forEach((n) => el.removeEventListener(n, sync)); ev.forEach((n) => removeEventListener(n, unlock)) }
   }, [])
-  const toggle = () => { const el = v.current; picked.current = true; el.muted = !el.muted; if (!el.muted) el.play().catch(() => {}) }
+  const toggle = () => { const el = v.current; picked.current = true; el.muted = !el.muted; if (!el.muted && !stopped.current) el.play().catch(() => {}) }
+  const togglePlay = () => { const el = v.current; if (el.paused) { stopped.current = false; el.play().catch(() => {}) } else { stopped.current = true; el.pause() } }
   return (
     <section ref={sec} className={`hero ${video ? 'hero-video' : ''} ${pin ? 'pin' : ''}`}>
       <div className="hero-in">
-        {video && <video ref={v} src={src} loop playsInline preload="auto" poster="/poster.jpg" />}
+        {video && <video ref={v} src={src} autoPlay muted loop playsInline preload="auto" poster="/poster.jpg" />}
         {img && <Img className="hero-img" src={`/img/${img}.jpg`} alt="" fetchpriority="high" data-img={img} />}
-        <div className="hero-shade" />
+        {!video && <div className="hero-shade" />}
         {pin && <div className="hero-dim" />}
         {video
           ? <h1 className="sr">Digisrupt Technologies: software for manufacturing businesses</h1>
@@ -79,7 +91,12 @@ function Hero({ label, title, video, img, pin }) {
               <h1>{title}</h1>
             </div>
           )}
-        {video && <button className="mute" onClick={toggle} aria-label={muted ? 'Unmute video' : 'Mute video'} aria-pressed={muted}><Speaker off={muted} /></button>}
+        {video && (
+          <div className="hero-bar">
+            <button onClick={togglePlay} aria-label={playing ? 'Pause video' : 'Play video'}><Pause off={!playing} /></button>
+            <button onClick={toggle} aria-label={muted ? 'Unmute video' : 'Mute video'} aria-pressed={muted}><Speaker off={muted} /></button>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -260,10 +277,12 @@ export function Home() {
           <Eyebrow>What we do</Eyebrow>
           <h2 className="h2">We help you get a proper handle on your business.</h2>
           <p className="lead">We look at how things work in your factory, where information gets lost, and why you're having to chase people for answers.</p>
-          <p className="lead">Then we put the right systems in place to help you keep track of:</p>
-          <Photo name="p-analytics" alt="A business owner reviewing figures on a tablet" className="sm" />
+          <Photo name="r-suit" alt="A business owner in a suit" className="sm" />
         </div>
-        <ol className="track rv">{track.map((t, i) => <li key={t}><span>{String(i + 1).padStart(2, '0')}</span>{t}</li>)}</ol>
+        <div className="rv">
+          <p className="lead track-lead">Then we put the right systems in place to help you keep track of:</p>
+          <ol className="track">{track.map((t, i) => <li key={t}><span>{String(i + 1).padStart(2, '0')}</span>{t}</li>)}</ol>
+        </div>
       </div>
       <div className="wrap rv"><p className="note">You don't need to buy a particular software package just because we happen to sell it. We'll work out what makes sense for your business.</p></div>
       </section>
@@ -291,10 +310,10 @@ export function Home() {
           <p className="lead">You shouldn't have to spend your day checking whether everyone is doing their job.</p>
           <p className="lead">You should be able to look at your business, see how it's doing, and get involved when there's actually something that needs your attention.</p>
         </div>
-        <Photo name="p-manager" alt="A general manager relaxed at his desk, reviewing forecasts" className="rv" />
+        <Photo name="r-pair" alt="Two business executives in suits" className="rv" />
       </div></section>
 
-      <Cta title="What's happening in your factory when you're not there?" img="p-female">{CLOSING}</Cta>
+      <Cta title="What's happening in your factory when you're not there?" img="r-woman">{CLOSING}</Cta>
 
       <LaptopScene />
     </>
@@ -315,7 +334,7 @@ export function Solutions() {
             <p>Digisrupt helps manufacturing businesses bring these activities under proper control.</p>
           </div>
         </div>
-        <Photo name="q-mechanic" alt="A technician tracking production on a laptop" className="rv" />
+        <Photo name="r-desk" alt="A professional in a suit at his desk" className="rv" />
       </div></section>
       <section className="sec dark"><div className="wrap list">
         {solutions.map(([t, ps]) => (
@@ -324,7 +343,7 @@ export function Solutions() {
           </article>
         ))}
       </div></section>
-      <Cta title="Let's talk about your factory" label="Talk to Digisrupt about your manufacturing business" img="p-consultant">
+      <Cta title="Let's talk about your factory" label="Talk to Digisrupt about your manufacturing business" img="r-tablet">
         If you're still relying on spreadsheets, phone calls and manual reports to keep track of production and stock, let's discuss what could be improved.
       </Cta>
     </>
@@ -406,33 +425,33 @@ export function Book() {
       <Hero img="p-team" label="Book a Discovery Call" title="Let's talk about your business." />
       <section className="sec"><div className="wrap duo">
         <div className="rv">
-          <p className="lead big">If you run a factory, mill or processing business and want better control over your operations, we'd like to hear from you.</p>
+          <p className="statement">If you run a factory, mill or processing business and want better control over your operations, we'd like to hear from you.</p>
           <p className="lead">Book a discovery call with Digisrupt. We'll take time to understand how your business operates, the challenges you're dealing with and what you'd like to improve.</p>
         </div>
         <Photo name="q-discuss" alt="Factory colleagues discussing a plan" className="rv" />
       </div></section>
 
       <section className="sec dark"><div className="wrap">
-        <div className="rv"><Eyebrow>What we'll discuss</Eyebrow></div>
+        <div className="rv"><h2 className='bh'>What we'll discuss</h2></div>
         <ul className="disc4">{items.map(([t, d]) => <li className="rv" key={t}><b>{t}</b><span>{d}</span></li>)}</ul>
       </div></section>
 
       <section className="sec"><div className="wrap duo flip">
-        <Photo name="q-man" alt="A factory supervisor smiling on the plant floor" className="rv" />
+        <Photo name="r-pitch" alt="A business leader in a suit in conversation with a colleague" className="rv" />
         <div className="rv">
-          <Eyebrow>Who should book?</Eyebrow>
-          <p className="lead big">This call is intended for business owners, directors and senior decision-makers in manufacturing and processing businesses.</p>
+          <h2 className='bh'>Who should book?</h2>
+          <p className="statement">This call is intended for business owners, directors and senior decision-makers in manufacturing and processing businesses.</p>
           <p className="lead">It's particularly useful if you're looking to improve how your business is managed, address recurring operational problems or prepare the company for growth.</p>
         </div>
       </div></section>
 
       <section className="sec dark"><div className="wrap rv">
-        <Eyebrow>Book your call</Eyebrow>
-        <p className="lead">Choose a convenient time using the calendar below. We'll look forward to speaking with you.</p>
+        <h2 className='bh'>Book your call</h2>
+        <p className="statement sm">Choose a convenient time using the calendar below. We'll look forward to speaking with you.</p>
         {CAL_URL
           ? <iframe className="cal-frame" src={CAL_URL} title="Book a discovery call" loading="lazy" />
           : <div className="cal">Google Calendar booking page goes here (set CAL_URL in src/content.js)</div>}
-        {CAL_URL && <a className="arrow" href={CAL_URL.replace('?gv=true', '')} target="_blank" rel="noreferrer">Open the calendar in a new tab <span>→</span></a>}
+        {CAL_URL && <a className="arrow" href={CAL_LINK} target="_blank" rel="noreferrer">Open the calendar in a new tab <span>→</span></a>}
       </div></section>
 
       <section className="sec"><div className="wrap">

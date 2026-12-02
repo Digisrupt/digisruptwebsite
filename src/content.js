@@ -12,7 +12,8 @@ export const industries = [
 // image file names in /public/img, same order as `industries`
 export const industryImg = ['milling', 'feed', 'food', 'agri', 'steel', 'cement', 'pharma', 'vehicle']
 // Google Calendar appointment schedule URL (Calendar > Create > Appointment schedule > Share > Embed/Link)
-export const CAL_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2eO5IWQWJZ1ZheKyLD0FXsEdNFwMHc2pnjbdl4AblSwReZYgGYUkTF_GM60zy7nhmOi82MnpqM?gv=true'
+export const CAL_URL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1SoI_mXmdA18IisQb4UdV_6tZoe39pSY9kdp62KbbQBYCsQraASggQhnxSpznrrgxGOzd4hzPQ?gv=true' // embeddable form of the short link below
+export const CAL_LINK = 'https://calendar.app.google/ZotFaXGCsUnk3LDN9'
 export const problems = [
   ['Raw materials', 'You bought 100 tonnes of raw material. Where did it all go?', "How much went into production? How much was wasted? How much should be left? You shouldn't have to guess."],
   ['Stock', 'The stock report says one thing. The storekeeper says another.', "And now someone has to stop what they're doing and spend half the day figuring out which number is right."],
