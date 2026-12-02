@@ -165,7 +165,7 @@ function LaptopScene() {
       const p = clamp(-s.getBoundingClientRect().top / (s.offsetHeight - vh))
       const s0 = (mob ? vw * 0.74 : Math.min(vw * 0.46, 760)) / l.offsetWidth
       const e = clamp((p - 0.06) / 0.78); const k = e * e * (3 - 2 * e)
-      const F = Math.min(1, (1.65 * vh) / vw) // wide, short windows: stop slightly short of full-bleed so the dashboard isn't cropped
+      const F = Math.min(vw, mob ? vh * 0.46 : 1.7 * vh) / l.offsetWidth // end state: the whole dashboard fits the window (width- or height-bound)
       l.style.transform = `translate3d(0,${(mob ? 0.07 : 0.06) * vh * (1 - k)}px,0) scale(${s0 + (F - s0) * k})`
       l.style.setProperty('--k', k.toFixed(3))
       t.style.opacity = clamp(1 - p / 0.2); t.style.transform = `translateY(${-p * 80}px)`
