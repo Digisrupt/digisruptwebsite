@@ -268,7 +268,7 @@ img.bu:not(.ld) { filter: blur(22px); transform: scale(1.06); }
   .ph, .ph.tall { aspect-ratio: 4 / 3; } .ftr-logo { height: 80px; }
 }
 @media (max-width: 560px) { .disc4 { grid-template-columns: 1fr; } }
-.ph[src*="q-discuss"] { object-position: 22% 0; } .ph[src*="q-man"], .ph[src*="q-engineer"] { object-position: 50% 8%; }
+.ph[src*="q-discuss"] { object-position: 50% 12%; } .ph[src*="q-worker"] { object-position: 22% 0; } .ph[src*="r-pair"] { object-position: 50% 20%; } .ph[src*="q-man"], .ph[src*="q-engineer"] { object-position: 50% 8%; }
 /* less empty space above the closing call-to-action */
 .sec:has(+ .cta) { padding-bottom: clamp(36px, 4.5vw, 64px); }
 .sec.dark:has(+ .cta) .row:last-child { padding-bottom: 8px; }
@@ -294,7 +294,7 @@ img.bu:not(.ld) { filter: blur(22px); transform: scale(1.06); }
 /* book page: big bold headings */
 .bh { font-size: clamp(30px, 4vw, 54px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; margin-bottom: 28px; }
 .statement.sm { font-size: clamp(20px, 2.4vw, 32px); margin-bottom: 28px; }
-.ph[src*="r-suit"] { object-position: 70% 30%; } .ph[src*="r-woman"], .ph[src*="r-desk"], .ph[src*="r-pitch"] { object-position: 50% 15%; }
+.ph[src*="r-suit"] { object-position: 62% 30%; } .ph[src*="r-woman"], .ph[src*="r-desk"], .ph[src*="r-pitch"] { object-position: 50% 15%; }
 .duo > div > .statement + .lead { margin-top: 28px; }
 .ftr-icons a.wide { width: auto; padding: 0 20px 0 14px; gap: 10px; border-radius: 999px; font-size: .95rem; white-space: nowrap; }
 .ftr-grid > .ftr-icons { flex-direction: row; max-width: 520px; }

@@ -277,7 +277,7 @@ export function Home() {
           <Eyebrow>What we do</Eyebrow>
           <h2 className="h2">We help you get a proper handle on your business.</h2>
           <p className="lead">We look at how things work in your factory, where information gets lost, and why you're having to chase people for answers.</p>
-          <Photo name="r-suit" alt="A business owner in a suit" className="sm" />
+          <Photo name="r-suit" alt="A business owner in glasses and a suit working on a laptop" className="sm" />
         </div>
         <div className="rv">
           <p className="lead track-lead">Then we put the right systems in place to help you keep track of:</p>
@@ -310,7 +310,7 @@ export function Home() {
           <p className="lead">You shouldn't have to spend your day checking whether everyone is doing their job.</p>
           <p className="lead">You should be able to look at your business, see how it's doing, and get involved when there's actually something that needs your attention.</p>
         </div>
-        <Photo name="r-pair" alt="Two business executives in suits" className="rv" />
+        <Photo name="r-pair" alt="A business woman and man in suits standing by a staircase" className="rv" />
       </div></section>
 
       <Cta title="What's happening in your factory when you're not there?" img="r-woman">{CLOSING}</Cta>
@@ -343,7 +343,7 @@ export function Solutions() {
           </article>
         ))}
       </div></section>
-      <Cta title="Let's talk about your factory" label="Talk to Digisrupt about your manufacturing business" img="r-tablet">
+      <Cta title="Let's talk about your factory" label="Talk to Digisrupt about your manufacturing business" img="q-worker">
         If you're still relying on spreadsheets, phone calls and manual reports to keep track of production and stock, let's discuss what could be improved.
       </Cta>
     </>
@@ -428,7 +428,7 @@ export function Book() {
           <p className="statement">If you run a factory, mill or processing business and want better control over your operations, we'd like to hear from you.</p>
           <p className="lead">Book a discovery call with Digisrupt. We'll take time to understand how your business operates, the challenges you're dealing with and what you'd like to improve.</p>
         </div>
-        <Photo name="q-discuss" alt="Factory colleagues discussing a plan" className="rv" />
+        <Photo name="q-discuss" alt="A factory worker in an orange hard hat and high-visibility vest" className="rv" />
       </div></section>
 
       <section className="sec dark"><div className="wrap">
@@ -439,7 +439,7 @@ export function Book() {
       <section className="sec"><div className="wrap duo flip">
         <Photo name="r-pitch" alt="A business leader in a suit in conversation with a colleague" className="rv" />
         <div className="rv">
-          <h2 className='bh'>Who should book?</h2>
+          <h2 className="h2">Who should book?</h2>
           <p className="statement">This call is intended for business owners, directors and senior decision-makers in manufacturing and processing businesses.</p>
           <p className="lead">It's particularly useful if you're looking to improve how your business is managed, address recurring operational problems or prepare the company for growth.</p>
         </div>
