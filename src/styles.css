@@ -298,3 +298,6 @@ img.bu:not(.ld) { filter: blur(22px); transform: scale(1.06); }
 .duo > div > .statement + .lead { margin-top: 28px; }
 .ftr-icons a.wide { display: flex; align-items: center; width: auto; padding: 0 20px 0 14px; gap: 10px; border-radius: 999px; font-size: .95rem; white-space: nowrap; }
 .ftr-grid > .ftr-icons { flex-direction: row; max-width: 520px; }
+.ftr-grid > .ftr-icons { flex: 1 1 280px; min-width: 0; max-width: 100%; }
+.ftr-icons a.wide { white-space: normal; overflow-wrap: anywhere; max-width: 100%; min-height: 46px; }
+@media (max-width: 860px) { .ftr-icons a.wide { flex: 1 1 100%; } }
