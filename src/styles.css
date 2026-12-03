@@ -292,7 +292,7 @@ img.bu:not(.ld) { filter: blur(22px); transform: scale(1.06); }
 .track-lead { margin-bottom: 18px; }
 .sec .wrap > .rv > .ph.wide, .sec > .wrap > .ph.wide { margin-top: 0; }
 /* book page: big bold headings */
-.bh { font-size: clamp(30px, 4vw, 54px); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; margin-bottom: 28px; }
+.bh { font-size: clamp(30px, 4vw, 54px); line-height: 1.12; font-weight: 300; letter-spacing: -.02em; margin-bottom: 28px; }
 .statement.sm { font-size: clamp(20px, 2.4vw, 32px); margin-bottom: 28px; }
 .ph[src*="r-suit"] { object-position: 62% 30%; } .ph[src*="r-woman"], .ph[src*="r-desk"], .ph[src*="r-pitch"] { object-position: 50% 15%; }
 .duo > div > .statement + .lead { margin-top: 28px; }
@@ -301,3 +301,4 @@ img.bu:not(.ld) { filter: blur(22px); transform: scale(1.06); }
 .ftr-grid > .ftr-icons { flex: 1 1 280px; min-width: 0; max-width: 100%; }
 .ftr-icons a.wide { white-space: normal; overflow-wrap: anywhere; max-width: 100%; min-height: 46px; }
 @media (max-width: 860px) { .ftr-icons a.wide { flex: 1 1 100%; } }
+.h2.who { font-size: clamp(22px, 2.2vw, 30px); margin-bottom: 28px; }

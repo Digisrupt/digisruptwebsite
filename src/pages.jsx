@@ -439,7 +439,7 @@ export function Book() {
       <section className="sec"><div className="wrap duo flip">
         <Photo name="r-pitch" alt="A business leader in a suit in conversation with a colleague" className="rv" />
         <div className="rv">
-          <h2 className="h2">Who should book?</h2>
+          <h2 className="h2 who">Who should book?</h2>
           <p className="statement">This call is intended for business owners, directors and senior decision-makers in manufacturing and processing businesses.</p>
           <p className="lead">It's particularly useful if you're looking to improve how your business is managed, address recurring operational problems or prepare the company for growth.</p>
         </div>
