@@ -301,4 +301,3 @@ img.bu:not(.ld) { filter: blur(22px); transform: scale(1.06); }
 .ftr-grid > .ftr-icons { flex: 1 1 280px; min-width: 0; max-width: 100%; }
 .ftr-icons a.wide { white-space: normal; overflow-wrap: anywhere; max-width: 100%; min-height: 46px; }
 @media (max-width: 860px) { .ftr-icons a.wide { flex: 1 1 100%; } }
-.h2.who { font-size: clamp(22px, 2.2vw, 30px); margin-bottom: 28px; }

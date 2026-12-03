@@ -11,7 +11,7 @@ function Img({ className = '', ...p }) {
   const r = useRef(null)
   const [ld, setLd] = useState(false)
   useEffect(() => { if (r.current?.complete) setLd(true) }, [])
-  return <img ref={r} className={`bu ${ld ? 'ld' : ''} ${className}`} onLoad={() => setLd(true)} {...p} />
+  return <img ref={r} className={`bu ${ld ? 'ld' : ''} ${className}`} onLoad={() => setLd(true)} onError={() => setLd(true)} decoding="async" {...p} />
 }
 const Photo = ({ name, alt = '', className = '' }) => <Img className={`ph ${className}`} src={`/img/${name}.jpg`} alt={alt} loading="lazy" />
 
@@ -439,7 +439,7 @@ export function Book() {
       <section className="sec"><div className="wrap duo flip">
         <Photo name="r-pitch" alt="A business leader in a suit in conversation with a colleague" className="rv" />
         <div className="rv">
-          <h2 className="h2 who">Who should book?</h2>
+          <Eyebrow>Who should book?</Eyebrow>
           <p className="statement">This call is intended for business owners, directors and senior decision-makers in manufacturing and processing businesses.</p>
           <p className="lead">It's particularly useful if you're looking to improve how your business is managed, address recurring operational problems or prepare the company for growth.</p>
         </div>
