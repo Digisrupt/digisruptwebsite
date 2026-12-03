@@ -43,7 +43,7 @@ function Footer() {
       <div className="wrap ftr-grid">
         <div>
           <img className="ftr-logo" src="/logo-white.webp" alt="Digisrupt Technologies" />
-          <p>Make it real</p>
+          <p>MAKE IT REAL</p>
         </div>
         <ul>
           {links.map(([to, t]) => <li key={to}><Link to={to}>{t}</Link></li>)}
