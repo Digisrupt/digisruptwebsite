@@ -80,7 +80,7 @@ function Hero({ label, title, video, img, pin }) {
     <section ref={sec} className={`hero ${video ? 'hero-video' : ''} ${pin ? 'pin' : ''}`}>
       <div className="hero-in">
         {video && <video ref={v} src={src} autoPlay muted loop playsInline preload="auto" poster="/poster.jpg" />}
-        {img && <Img className="hero-img" src={`/img/${img}.jpg`} alt="" fetchpriority="high" data-img={img} />}
+        {img && <Img className="hero-img" src={`/img/${img}.jpg`} srcSet={`/img/${img}-800.jpg 800w, /img/${img}.jpg 1600w`} sizes="100vw" alt="" fetchpriority="high" data-img={img} />}
         {!video && <div className="hero-shade" />}
         {pin && <div className="hero-dim" />}
         {video
