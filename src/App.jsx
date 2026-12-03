@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Home, About, Solutions, Industries, Book } from './pages.jsx'
 import { contact } from './content.js'
 
-const links = [['/about', 'About Us'], ['/solutions', 'Manufacturing Solutions'], ['/industries', 'Industries Reserve']]
+const links = [['/', 'Home'], ['/about', 'About Us'], ['/solutions', 'Manufacturing Solutions'], ['/industries', 'Industries Reserve']]
 
 function Header() {
   const [scrolled, setScrolled] = useState(false)
@@ -21,7 +21,7 @@ function Header() {
     <header className={`hdr ${scrolled || open ? 'solid' : ''} ${open ? 'open' : ''}`}>
       <Link to="/" className="logo" aria-label="Digisrupt Technologies home"><img className="lw" src="/logo-white.webp" alt="" /><img className="lb" src="/logo-blue.png" alt="" /></Link>
       <nav className="nav" aria-label="Main">
-        {links.map(([to, t]) => <NavLink key={to} to={to}>{t}</NavLink>)}
+        {links.map(([to, t]) => <NavLink key={to} to={to} end>{t}</NavLink>)}
         <NavLink to="/book" className="nav-cta">Book A Discovery Call</NavLink>
       </nav>
       <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><i /><i /></button>
