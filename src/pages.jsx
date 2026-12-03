@@ -13,7 +13,7 @@ function Img({ className = '', ...p }) {
   useEffect(() => { if (r.current?.complete) setLd(true) }, [])
   return <img ref={r} className={`bu ${ld ? 'ld' : ''} ${className}`} onLoad={() => setLd(true)} onError={() => setLd(true)} decoding="async" {...p} />
 }
-const Photo = ({ name, alt = '', className = '' }) => <Img className={`ph ${className}`} src={`/img/${name}.jpg`} alt={alt} loading="lazy" />
+const Photo = ({ name, alt = '', className = '' }) => <Img className={`ph ${className}`} src={`/img/${name}.jpg`} alt={alt} />
 
 const Speaker = ({ off }) => (
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -293,7 +293,7 @@ export function Home() {
         <div className="tiles">
           {industries.map(([n], i) => (
             <Link to="/industries" className="tile rv" key={n}>
-              <Img src={`/img/${industryImg[i]}.jpg`} alt="" loading="lazy" />
+              <Img src={`/img/${industryImg[i]}.jpg`} alt="" />
               <span>{n}</span>
             </Link>
           ))}
@@ -363,8 +363,8 @@ export function Industries() {
         </div>
       </div></section>
       <section className="sec dark"><div className="wrap grid2">
-        {industries.map(([t, ps], i) => <article className="card rv" key={t}><Img src={`/img/${industryImg[i]}.jpg`} alt={t} loading="lazy" /><div className="label">Industry</div><h3>{t}</h3><hr /><Paras list={ps} /></article>)}
-        <article className="card rv"><Img src="/img/q-super.jpg" alt="Other manufacturing" loading="lazy" /><div className="label">Industry</div><h3>Other Manufacturing Businesses</h3><hr /><Paras list={['Our work is not limited to the industries listed above.', 'If your business purchases raw materials, turns them into finished products and sells those products, we may be able to help.', 'The best way to establish that is to understand how your business operates and where you need better control.']} /></article>
+        {industries.map(([t, ps], i) => <article className="card rv" key={t}><Img src={`/img/${industryImg[i]}.jpg`} alt={t} /><div className="label">Industry</div><h3>{t}</h3><hr /><Paras list={ps} /></article>)}
+        <article className="card rv"><Img src="/img/q-super.jpg" alt="Other manufacturing" /><div className="label">Industry</div><h3>Other Manufacturing Businesses</h3><hr /><Paras list={['Our work is not limited to the industries listed above.', 'If your business purchases raw materials, turns them into finished products and sells those products, we may be able to help.', 'The best way to establish that is to understand how your business operates and where you need better control.']} /></article>
       </div></section>
       <Cta title="Does this sound like your business?" label="Talk to Digisrupt" img="q-steel">
         Tell us what you manufacture, how your operations are managed and where you're having difficulties. We'll have an honest conversation about whether we can help.
@@ -449,7 +449,7 @@ export function Book() {
         <h2 className='bh'>Book your call</h2>
         <p className="statement sm">Choose a convenient time using the calendar below. We'll look forward to speaking with you.</p>
         {CAL_URL
-          ? <iframe className="cal-frame" src={CAL_URL} title="Book a discovery call" loading="lazy" />
+          ? <iframe className="cal-frame" src={CAL_URL} title="Book a discovery call" />
           : <div className="cal">Google Calendar booking page goes here (set CAL_URL in src/content.js)</div>}
         {CAL_URL && <a className="arrow" href={CAL_LINK} target="_blank" rel="noreferrer">Open the calendar in a new tab <span>→</span></a>}
       </div></section>
