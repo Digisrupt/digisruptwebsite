@@ -32,8 +32,7 @@ const Pause = ({ off }) => (
 function Hero({ label, title, video, img, pin }) {
   const v = useRef(null)
   const sec = useRef(null)
-  const picked = useRef(false) // true once the visitor has used the mute button themselves
-  const stopped = useRef(false) // true while the visitor has paused the video
+  const [started, setStarted] = useState(false) // false until the visitor presses the big play button
   const [muted, setMuted] = useState(true)
   const [playing, setPlaying] = useState(true)
   // som.com-style: hero stays fixed while the page scrolls over it; --h (0→1) dims it.
@@ -51,42 +50,23 @@ function Hero({ label, title, video, img, pin }) {
   // phones get the 720p file, everything else 1080p (<source media> isn't supported on <video>)
   // large desktop screens (1600px+) get the sharper 1440p file
   const [src] = useState(() => (matchMedia('(max-width: 860px)').matches ? '/hero-720.mp4' : matchMedia('(min-width: 1600px)').matches ? '/hero-1440.mp4' : '/hero-1080.mp4'))
-  // Starts muted + playing (always allowed), then switches the sound on as early as the browser
-  // permits: right away if it lets us, otherwise at the first click/tap/key press/scroll
-  // (unless the visitor has already chosen with the mute button).
+  // The video starts paused. The big play button is a click, so the browser allows sound: it plays with
+  // sound on, the button goes away and the pause / mute controls take its place.
   useEffect(() => {
     const el = v.current
     if (!el) return
     const sync = () => { setMuted(el.muted); setPlaying(!el.paused) }
     ;['volumechange', 'play', 'pause'].forEach((n) => el.addEventListener(n, sync))
-    el.muted = true
-    el.play().catch(() => {})
-    // try sound straight away; if the browser stops the video because of that, go back to muted playback
-    el.muted = false
-    el.play().then(() => setTimeout(() => { if (el.paused && !stopped.current) { el.muted = true; el.play().catch(() => {}) } }, 250)).catch(() => { el.muted = true; el.play().catch(() => {}) })
     sync()
-    // only these count as a "user gesture" for sound (scroll/wheel/touchstart do not), and the
-    // listeners stay until the sound has really come on, so a refused attempt is retried next time
-    const ev = ['pointerup', 'touchend', 'click', 'keydown']
-    const unlock = (e) => {
-      if (e.target?.closest?.('.hero-bar')) return
-      if (picked.current || !el.muted) { ev.forEach((n) => removeEventListener(n, unlock)); return }
-      el.muted = false
-      const p = stopped.current ? Promise.resolve() : el.play()
-      Promise.resolve(p).then(() => setTimeout(() => {
-        if (!el.muted && (!el.paused || stopped.current)) ev.forEach((n) => removeEventListener(n, unlock))
-        else if (!stopped.current) { el.muted = true; el.play().catch(() => {}) }
-      }, 250)).catch(() => { el.muted = true; el.play().catch(() => {}) })
-    }
-    ev.forEach((n) => addEventListener(n, unlock, { passive: true }))
-    return () => { ;['volumechange', 'play', 'pause'].forEach((n) => el.removeEventListener(n, sync)); ev.forEach((n) => removeEventListener(n, unlock)) }
+    return () => ['volumechange', 'play', 'pause'].forEach((n) => el.removeEventListener(n, sync))
   }, [])
-  const toggle = () => { const el = v.current; picked.current = true; el.muted = !el.muted; if (!el.muted && !stopped.current) el.play().catch(() => {}) }
-  const togglePlay = () => { const el = v.current; if (el.paused) { stopped.current = false; el.play().catch(() => {}) } else { stopped.current = true; el.pause() } }
+  const start = () => { const el = v.current; el.muted = false; setStarted(true); el.play().catch(() => { el.muted = true; el.play().catch(() => {}) }) }
+  const toggle = () => { const el = v.current; el.muted = !el.muted }
+  const togglePlay = () => { const el = v.current; if (el.paused) el.play().catch(() => {}); else el.pause() }
   return (
     <section ref={sec} className={`hero ${video ? 'hero-video' : ''} ${pin ? 'pin' : ''}`}>
       <div className="hero-in">
-        {video && <video ref={v} src={src} autoPlay muted loop playsInline preload="auto" poster="/poster.jpg" />}
+        {video && <video ref={v} src={src} loop playsInline preload="auto" poster="/poster.jpg" />}
         {img && <Img className="hero-img" src={`/img/${img}.jpg`} srcSet={`/img/${img}-800.jpg 800w, /img/${img}.jpg 1600w`} sizes="100vw" alt="" fetchpriority="high" data-img={img} />}
         {!video && <div className="hero-shade" />}
         {pin && <div className="hero-dim" />}
@@ -98,7 +78,8 @@ function Hero({ label, title, video, img, pin }) {
               <h1>{title}</h1>
             </div>
           )}
-        {video && (
+        {video && !started && <button className="hero-play" onClick={start} aria-label="Play video"><svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg></button>}
+        {video && started && (
           <div className="hero-bar">
             <button onClick={togglePlay} aria-label={playing ? 'Pause video' : 'Play video'}><Pause off={!playing} /></button>
             <button onClick={toggle} aria-label={muted ? 'Unmute video' : 'Mute video'} aria-pressed={muted}><Speaker off={muted} /></button>
