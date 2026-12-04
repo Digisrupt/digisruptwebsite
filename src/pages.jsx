@@ -65,11 +65,18 @@ function Hero({ label, title, video, img, pin }) {
     el.muted = false
     el.play().then(() => setTimeout(() => { if (el.paused && !stopped.current) { el.muted = true; el.play().catch(() => {}) } }, 250)).catch(() => { el.muted = true; el.play().catch(() => {}) })
     sync()
-    const ev = ['pointerdown', 'keydown', 'touchstart', 'wheel']
+    // only these count as a "user gesture" for sound (scroll/wheel/touchstart do not), and the
+    // listeners stay until the sound has really come on, so a refused attempt is retried next time
+    const ev = ['pointerup', 'touchend', 'click', 'keydown']
     const unlock = (e) => {
       if (e.target?.closest?.('.hero-bar')) return
-      ev.forEach((n) => removeEventListener(n, unlock))
-      if (el.muted && !picked.current) { el.muted = false; if (!stopped.current) el.play().catch(() => {}) }
+      if (picked.current || !el.muted) { ev.forEach((n) => removeEventListener(n, unlock)); return }
+      el.muted = false
+      const p = stopped.current ? Promise.resolve() : el.play()
+      Promise.resolve(p).then(() => setTimeout(() => {
+        if (!el.muted && (!el.paused || stopped.current)) ev.forEach((n) => removeEventListener(n, unlock))
+        else if (!stopped.current) { el.muted = true; el.play().catch(() => {}) }
+      }, 250)).catch(() => { el.muted = true; el.play().catch(() => {}) })
     }
     ev.forEach((n) => addEventListener(n, unlock, { passive: true }))
     return () => { ;['volumechange', 'play', 'pause'].forEach((n) => el.removeEventListener(n, sync)); ev.forEach((n) => removeEventListener(n, unlock)) }
